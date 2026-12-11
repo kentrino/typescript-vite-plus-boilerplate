@@ -6,6 +6,8 @@ catalogMode: prefer
 
 catalog:
   "@types/node": ^24
+  citty: ^0.2.2
+  tsx: ^4.22.3
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@0.2.8
   vite-plus: 0.2.8
@@ -22,3 +24,6 @@ peerDependencyRules:
   allowedVersions:
     vite: "*"
     vitest: "*"
+
+allowBuilds:
+  esbuild: true

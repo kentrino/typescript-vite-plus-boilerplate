@@ -3,3 +3,29 @@ pnpm = "11.20.0"
 
 [env._]
 path = ["{{config_root}}/node_modules/.bin"]
+
+[tasks.fix-organization-name]
+description = "Replace @org/ scope across the workspace with your organization name"
+usage = '''
+arg "<name>" help="Organization scope name without leading @ (e.g. my-org)"
+'''
+run = """
+set -euo pipefail
+org="${usage_name#@}"
+if [[ ! "$org" =~ ^[a-z0-9][a-z0-9._-]*$ ]]; then
+  echo "Invalid organization name: $org (expected lowercase npm scope like 'my-org')" >&2
+  exit 1
+fi
+files=$(rg -l --fixed-strings '@org/' --glob '!pnpm-lock.yaml' --glob '!mise.toml' --glob '!README.md' || true)
+if [[ -z "$files" ]]; then
+  echo "No '@org/' references found."
+  exit 0
+fi
+while IFS= read -r file; do
+  tmp=$(mktemp)
+  sed "s/@org\\//@${org}\\//g" "$file" > "$tmp"
+  mv "$tmp" "$file"
+  echo "updated: $file"
+done <<< "$files"
+vp install
+"""
