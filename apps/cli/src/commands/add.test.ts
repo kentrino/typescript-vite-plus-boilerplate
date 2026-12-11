@@ -1,22 +1,18 @@
-import { runCommand } from "citty";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { runTestCommand } from "hacksh/testing";
+import { describe, expect, it } from "vite-plus/test";
 
-import addCommand from "./add.ts";
+import { main } from "../main.ts";
 
 describe("add command", () => {
   it("prints the sum of two numbers", async () => {
-    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    try {
-      await runCommand(addCommand, { rawArgs: ["2", "3"] });
-      expect(logSpy).toHaveBeenCalledWith(5);
-    } finally {
-      logSpy.mockRestore();
-    }
+    const result = await runTestCommand(main, ["add", "2", "3"]);
+    expect(result.exitCode).toBe(0);
+    expect(result.events).toContainEqual({ type: "output", kind: "text", text: "5\n" });
   });
 
-  it("throws on invalid numeric input", async () => {
-    await expect(runCommand(addCommand, { rawArgs: ["foo", "3"] })).rejects.toThrow(
-      "Invalid number for a: foo",
-    );
+  it("returns exit code 2 on invalid numeric input", async () => {
+    const result = await runTestCommand(main, ["add", "foo", "3"]);
+    expect(result.exitCode).toBe(2);
+    expect(result.error).toBeDefined();
   });
 });

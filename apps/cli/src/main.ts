@@ -1,12 +1,12 @@
-import { defineCommand } from "citty";
+import { defineCommand } from "hacksh";
+
+import { addCommand } from "./commands/add.ts";
 
 export const main = defineCommand({
-  meta: {
-    name: "cli",
-    version: "0.0.0",
-    description: "@org/cli",
-  },
+  name: "cli",
+  version: "0.0.0",
+  description: "@org/cli",
   subCommands: {
-    add: () => import("./commands/add.ts").then((m) => m.default),
+    add: addCommand,
   },
 });
